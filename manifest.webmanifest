@@ -1,0 +1,12 @@
+{
+  "name": "YAKKHA: Ashes of Sivu Hela",
+  "short_name": "YAKKHA",
+  "description": "Offline 2.5D dark mythology action RPG",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#080d12",
+  "theme_color": "#080d12",
+  "icons": []
+}

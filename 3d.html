@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d12">
+<meta name="description" content="YAKKHA: Ashes of Sivu Hela — Three.js animated 3D action RPG prototype">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+<title>YAKKHA — REAL 3D EDITION</title>
+<style>
+#world{display:none}#scene3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud,.objective,.boss-panel,#touchControls{z-index:4}.overlay{z-index:10}
+#scene3d canvas{display:block;width:100%;height:100%}
+.engine-tag{position:absolute;right:12px;bottom:10px;z-index:5;color:#d9c49b88;font:10px system-ui;letter-spacing:2px;pointer-events:none}
+
+.mission-tracker{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:4;min-width:190px;max-width:42vw;padding:8px 12px;background:#071014a8;border:1px solid #b98a4355;border-radius:8px;color:#e6d6b8;font:10px system-ui;letter-spacing:1px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.story-panel{max-width:620px;max-height:82vh;overflow:auto}.story-panel p{line-height:1.65;color:#d9d0c0;text-align:left;font-size:14px}.story-panel h2{font-size:clamp(22px,5vw,36px)}
+.mission-tracker span{color:#84c6c8;font-size:9px}.mission-tracker i{height:3px;background:#526166;border-radius:4px;overflow:hidden}.mission-tracker em{display:block;height:100%;width:0;background:#d49b50}
+@media(max-height:480px){.mission-tracker{top:66px;left:auto;right:12px;transform:none;min-width:130px}.hud{padding:6px}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="scene3d"></canvas><canvas id="world"></canvas><div id="vignette"></div>
+<header class="hud">
+<div class="identity"><b>YAKKHA</b><span>ASHES OF SIVU HELA · REAL 3D</span></div>
+<div class="vitals"><div class="meter-label"><span>VITALITY</span><strong id="hpValue">100 / 100</strong></div><div class="meter"><i id="hpFill"></i></div><div class="meter-label"><span>ANCESTRAL RAGE</span><strong id="rageValue">0%</strong></div><div class="meter rage"><i id="rageFill"></i></div></div>
+<div class="stage-label"><small>CHAPTER <span id="actNo">I</span></small><b id="stageTitle">KALYANI-NADI</b></div>
+<button id="menuBtn" class="icon-btn">Ⅱ</button></header>
+<div id="bossPanel" class="boss-panel hidden"><div><span id="bossName">VAJRA-DANTA</span><small id="bossPhase">STORM TIDE</small></div><div class="boss-meter"><i id="bossFill"></i></div></div>
+<div id="objective" class="objective">MISSION <b id="missionNo">01 / 20</b> · <span id="objectiveText">Explore the flooded ruins</span></div>
+<div id="missionTracker" class="mission-tracker"><b id="missionName">01 · THE BLACK MIST RISES</b><span id="missionRegion">KALYANI-NADI</span><i><em id="missionProgress"></em></i></div><div id="toast" class="toast"></div>
+<section id="titleScreen" class="overlay"><div class="title-art"><div class="sigil">✥</div><h1>YAKKHA</h1><p>ASHES OF SIVU HELA</p><div class="rule"></div><small>20-MISSION DARK MYTHOLOGY CAMPAIGN · THREE.JS</small></div><div class="title-actions"><button id="newGame" class="primary">BEGIN THE LEGEND</button><button id="openLore" class="secondary">THE LOST CHRONICLES</button><button id="continueGame" class="secondary">CONTINUE JOURNEY</button></div><div class="build-note">20 STORY MISSIONS · REAL-TIME 3D · ADAPTIVE QUALITY</div></section>
+<section id="storyScreen" class="overlay hidden"><div class="panel story-panel"><div class="eyebrow" id="storyEyebrow">THE FOUR KINGDOMS</div><h2 id="storyTitle">THE BLACK MIST RISES</h2><p id="storyText">A forgotten story begins...</p><button id="storyContinue" class="primary">BEGIN MISSION</button></div></section>
+<section id="loreScreen" class="overlay hidden"><div class="panel story-panel"><div class="eyebrow">THE LOST CHRONICLES</div><h2>THE FOUR KINGDOMS</h2><p><b>YAKSHA</b> — keepers of iron, fire and yantra craft.<br><b>NAGA</b> — guardians of tide, lightning and venom.<br><b>DEVA</b> — masters of wind, sky and herbal alchemy.<br><b>RAKSHA</b> — bearers of spirit masks and ancestral fury.</p><p>Long before the royal chronicles, the four clans made a covenant with Sivu, the first living force of the island. The Four Seals preserved balance. When rulers tried to command that force, the covenant broke — and the black mist returned.</p><button id="closeLore" class="primary">RETURN</button></div></section>
+<section id="pauseScreen" class="overlay hidden"><div class="panel"><div class="eyebrow">THE WORLD HOLDS ITS BREATH</div><h2>PAUSED</h2><button id="resume" class="primary">RESUME</button><button id="settings" class="secondary">3D GRAPHICS SETTINGS</button><button id="saveExit" class="secondary">SAVE & TITLE</button></div></section>
+<section id="settingsScreen" class="overlay hidden"><div class="panel"><div class="eyebrow">3D RENDER QUALITY</div><h2>SETTINGS</h2><label class="setting">Graphics quality <select id="quality"><option value="low">LOW · 2GB RAM</option><option value="balanced" selected>BALANCED · 3GB</option><option value="high">HIGH · 4GB+</option><option value="ultra">ULTRA · POWERFUL DEVICES</option></select></label><label class="setting">Sound effects <input id="soundToggle" type="checkbox" checked></label><button id="closeSettings" class="primary">APPLY & RETURN</button></div></section>
+<section id="defeatScreen" class="overlay hidden"><div class="panel"><h2>FALLEN</h2><p>The mist has not won.</p><button id="retry" class="primary">RISE AGAIN</button><button id="defeatTitle" class="secondary">RETURN TO TITLE</button></div></section>
+<section id="victoryScreen" class="overlay hidden"><div class="panel"><h2 id="victoryTitle">THE STORM IS SILENCED</h2><p id="victoryText">The seal is restored.</p><button id="nextAct" class="primary">CONTINUE</button><button id="victoryTitleBtn" class="secondary">RETURN TO TITLE</button></div></section>
+<div id="touchControls"><div id="stickZone" class="stick-zone"><div id="stickBase"><i id="stickKnob"></i></div></div><div class="action-pad"><button id="attackBtn">⚔</button><button id="skill1">✦</button><button id="skill2">➤</button><button id="jumpBtn">↑</button><button id="ultimateBtn">☯</button></div></div>
+<div class="engine-tag">THREE.JS · WEBGL 3D</div>
+</div>
+<script type="module" src="three-game.js"></script>
+</body></html>
